@@ -1,0 +1,15 @@
+SAMPLE LAB REPORT — FICTIONAL DEMO DATA
+Not a real medical test result. Not for clinical use.
+
+Patient: Jordan Sample
+Collection date: December 8, 2026
+Laboratory: Example Diagnostics
+Specimen: Blood
+
+TEST                         RESULT       REFERENCE RANGE
+Hemoglobin                   13.8 g/dL    12.0–16.0 g/dL
+White blood cell count       6.2 x10^9/L  4.0–11.0 x10^9/L
+Platelet count               245 x10^9/L  150–400 x10^9/L
+Glucose, fasting             92 mg/dL     70–99 mg/dL
+
+Demo note: All names and values are fictional and included only to demonstrate lab report file sorting.

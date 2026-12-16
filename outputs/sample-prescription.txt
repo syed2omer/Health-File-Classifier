@@ -1,0 +1,13 @@
+SAMPLE PRESCRIPTION — FICTIONAL DEMO DATA
+Not a real prescription. Not for medical use.
+
+Patient: Jordan Sample
+Date: December 9, 2026
+Prescriber: Dr. Taylor Example
+
+Medication: Amoxicillin 500 mg capsule
+Directions: Take one capsule by mouth three times daily for 7 days.
+Quantity: 21 capsules
+Refills: 0
+
+Demo note: This document is included only to demonstrate prescription file sorting.
