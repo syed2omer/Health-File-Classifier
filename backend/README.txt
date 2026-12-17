@@ -1,28 +1,33 @@
-LOCAL FILE STORAGE AND DOCUMENT Q&A
+PYTHON LOCAL FILE STORAGE AND DOCUMENT Q&A
 
-This learning prototype stores originals and extracted text on this computer. During upload, Groq classifies the document into one of eight sections: prescription, lab, imaging, immunization, vision, allergies, discharge, or insurance. If classification is unclear or the AI is unavailable, local text matching is tried; if it still cannot classify confidently, the page asks you to choose a section.
+This learning prototype now uses a Python Flask backend. The existing Node.js backend remains available as a fallback. Both backends use the same API routes, local storage folders, metadata format, and Groq model so the webpage can continue to use its existing API calls.
 
-START OR RESTART
-1. If the backend window is open, click it and press Ctrl+C.
-2. Check that your Groq API key in backend/.env is valid. Never share the key in chat or place it in the webpage.
-3. Double-click backend/start-backend.bat and leave its window open.
-4. Open outputs/health-file-sorter.html in your browser.
-5. Upload sample documents. You should see a “Reading and classifying…” notice, then the file should save to the suggested section.
-6. Use “Ask your records” to search all saved documents, or select one document. Summaries appear only when explicitly requested.
+START THE PYTHON BACKEND
+1. If another backend is running, click its window and press Ctrl+C. Only one backend can use port 8081 at a time.
+2. Open backend/.env and put your valid Groq key after GROQ_API_KEY=. Do not share the key or put it in the webpage.
+3. Double-click backend/start-backend.bat. On first run, it creates a Python virtual environment and installs the packages listed in requirements.txt. Keep this window open.
+4. Open outputs/health-file-sorter.html in a browser and upload fictional sample files.
+5. Use “Ask your records” to search all saved documents, or select a document. Summaries appear only when explicitly requested.
+
+PYTHON REQUIREMENT
+Install Python 3.9 or newer and select “Add Python to PATH” during installation. The startup script creates backend/.venv automatically. It needs an internet connection to install Python packages the first time.
+
+NODE.JS FALLBACK
+To run the older Node backend instead, double-click backend/start-node-backend.bat. Stop the other server first so the port is free.
 
 WHAT IS STORED / SENT
 - Original uploads are saved in backend/storage/<section>.
-- Browser-extracted PDF text and image OCR text is saved in backend/storage/text.
-- For classification, extracted text is sent to Groq; image files are also sent for visual document-type recognition when they are 8 MB or smaller. The model must classify image type only and is instructed not to diagnose.
-- When you ask a question, up to six relevant page excerpts and your question are sent to Groq. The original file is not sent for Q&A.
-- Metadata is in backend/storage/metadata.jsonl. The API key stays in backend/.env.
+- Browser-extracted PDF text and OCR text are saved in backend/storage/text.
+- During classification, extracted text is sent to Groq. Image uploads up to 8 MB are also sent for document-type recognition; the model is instructed not to diagnose images.
+- During Q&A, up to six relevant page excerpts and the question are sent to Groq. The original file is not sent for Q&A.
+- Metadata is in backend/storage/metadata.jsonl. The key is loaded from backend/.env and is not part of the webpage.
 
 LIMITS AND SAFETY
-- This is a local demo without login, MySQL, multi-user access controls, or healthcare-grade audit/security safeguards. Use synthetic samples only, never real patient records.
-- Groq requires a working key and available account quota. If Groq is unavailable, local keyword matching may still sort recognizable text; ambiguous files require your choice.
-- Scanned PDFs are OCRed in the browser. OCR can misread text, and at most 10 scanned pages are OCRed per PDF. PDF text extraction is capped at 30,000 characters.
-- Q&A answers depend on extracted text. Check the original document for important values. The assistant can quote medication directions but should not determine or change a dose.
+- Demo only: no login, MySQL, multi-user access controls, or healthcare-grade audit/security safeguards. Use synthetic samples only, never real patient records.
+- Groq needs a valid API key and available quota. If unavailable, local keyword matching may still classify recognizable text; ambiguous files need manual review.
+- Scanned PDFs use browser OCR, which can make errors. At most 10 scanned pages are OCRed per PDF, and extraction is capped at 30,000 characters.
+- Q&A depends on extracted text. Check the original for important values. The assistant can quote prescription directions but should not decide or change a dose.
 - Accepted formats: PDF, JPG, PNG, TXT. Maximum upload size: 20 MB. Images over 8 MB are not sent for visual AI classification.
 
-STOP
-Click the backend window and press Ctrl+C.
+STOP THE BACKEND
+Click its window and press Ctrl+C.
