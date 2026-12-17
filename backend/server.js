@@ -16,7 +16,7 @@ function send(res, status, value) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
   });
   res.end(body);
@@ -142,11 +142,34 @@ async function answerFromDocuments(question, excerpts) {
 
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+    res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
     return res.end();
   }
   if (req.method === 'GET' && req.url === '/api/health') return send(res, 200, { status: 'ok', storage: 'local', groqConfigured: !!process.env.GROQ_API_KEY, model: GROQ_MODEL });
-  if (req.method === 'GET' && req.url === '/api/documents') return send(res, 200, readSavedDocuments().map(d => ({ id: d.id, originalName: d.originalName, category: d.category, createdAt: d.createdAt, hasText: !!d.textPath })));
+  if (req.method === 'GET' && req.url === '/api/documents') return send(res, 200, readSavedDocuments().map(d => ({ id: d.id, originalName: d.originalName, category: d.category, createdAt: d.createdAt, hasText: !!d.textPath, sizeBytes: d.sizeBytes || 0 })));
+  const deleteMatch = req.url.match(/^\/api\/documents\/([a-f0-9-]+)$/i);
+  if (req.method === 'DELETE' && deleteMatch) {
+    const docs = readSavedDocuments();
+    const target = docs.find(d => d.id === deleteMatch[1]);
+    if (!target) return send(res, 404, { error: 'File was not found.' });
+    try {
+      for (const key of ['relativePath', 'textPath']) {
+        if (!target[key]) continue;
+        const fullPath = path.resolve(ROOT, target[key]);
+        if (fullPath.startsWith(ROOT + path.sep) && fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+      }
+      const remaining = docs.filter(d => d.id !== target.id).reverse();
+      const indexPath = path.join(ROOT, 'metadata.jsonl');
+      const tempPath = path.join(ROOT, 'metadata.jsonl.tmp');
+      fs.writeFileSync(tempPath, remaining.map(d => JSON.stringify(d)).join('\n') + (remaining.length ? '\n' : ''), 'utf8');
+      fs.renameSync(tempPath, indexPath);
+      console.log('Deleted', target.originalName, '(' + target.id + ')');
+      return send(res, 200, { deleted: true, id: target.id, originalName: target.originalName });
+    } catch (error) {
+      console.error('Delete error:', error.message);
+      return send(res, 500, { error: 'File could not be deleted. Check the backend window.' });
+    }
+  }
   if (req.method === 'POST' && req.url === '/api/classify') {
     const contentType = req.headers['content-type'] || '';
     const boundary = (contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/i) || []).slice(1).find(Boolean);

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndusAyush · Health records</title>
+
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout"><aside class="side"><div class="brand"><div class="logo">✚</div>IndusAyush</div><div class="side-label">HEALTH SPACE</div><div class="nav"><span class="ic">⌂</span>Overview</div><div class="nav active"><span class="ic">▤</span>My health files</div><div class="nav"><span class="ic">♡</span>Care team</div><div class="nav"><span class="ic">◷</span>Appointments</div><div class="side-foot">Your health information, organized and in one place.<div class="profile"><span class="avatar">A</span>Person 1 <span style="margin-left:auto">⌄</span></div></div></aside>
+<main class="main"><div class="top"><div class="crumb">Health space&nbsp; / &nbsp;<b style="color:#536a71">My health files</b></div><div class="topright"><span>♡</span><span class="status"><i></i>Private space</span><span class="avatar">A</span></div></div>
+<div class="heading"><div><div class="eyebrow">Your personal library</div><h1>My health files</h1><div class="sub">A clearer view of the documents that support your care.</div></div><div class="date">◷ &nbsp; Last updated just now</div></div>
+<div class="banner"><div class="spark">✧</div><div class="banner-text"><strong>Smart sorting preview</strong><p>Groq AI classifies extracted PDF text and image uploads across eight sections. Unclear files go to you for review.</p></div><span class="banner-tag">✦ &nbsp; 8 categories</span></div>
+<div class="upload" id="dropzone" role="button" tabindex="0" aria-label="Choose health documents to upload"><div class="upload-inner"><div class="upload-icon">↑</div><strong>Drop your files here</strong><p>or choose files to upload</p><button class="browse-button" id="browseButton" type="button" style="border:0;border-radius:8px;background:#087e79;color:#fff;padding:10px 16px;font-weight:700;cursor:pointer">Choose files</button><div class="formats">PDF, JPG or PNG &nbsp;·&nbsp; Up to 20 MB per file</div><div id="backendStatus" style="font-size:10px;color:#82939b;margin-top:7px">Storage connection: checking...</div><div id="uploadStatus" role="status" style="font-size:11px;color:#087e79;margin-top:5px"></div></div><input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" hidden></div>
+<div class="section-title"><h2>Document sections <span class="count" id="totalCount">0 files</span></h2><span class="manage">8 categories</span></div>
+<div class="folders" id="folderGrid"></div>
+<section class="ask-panel"><div class="eyebrow">Ask your records</div><h2>Ask a question</h2><p>Answers come from saved document text. A summary appears only when you ask for one.</p><div class="ask-controls"><select id="documentSelect" aria-label="Choose documents"><option value="">All uploaded documents</option></select><textarea id="questionInput" rows="2" placeholder="For example: What magnesium level is shown in my lab report?"></textarea><button id="askButton" type="button">Ask</button></div><div id="answerBox" class="answer-box" aria-live="polite">Your answer and document/page source will appear here.</div></section>
+<div class="recent"><h2>Recent activity</h2><div class="recentbox" id="recentList"><div class="recent-empty">Your recent uploads and sorting decisions will show here.</div></div></div>
+<div style="text-align:center;color:#a0abad;font-size:10px;margin-top:35px">IndusAyush prototype · PDF/OCR reading happens in this browser · Originals and extracted text are stored by the local backend · Relevant text is sent to Groq only when you ask a question</div></main></div>
+<div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><div class="warn">?</div><div><h3>Where should this file go?</h3><p>We couldn’t confidently identify this document. Choose the correct section to continue.</p></div></div><div class="filename" id="pendingName"></div><div id="manualChoices"></div><button class="cancel" id="cancelBtn">Cancel upload</button></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="script.js"></script></body></html>
+
