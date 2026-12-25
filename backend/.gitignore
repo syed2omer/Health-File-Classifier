@@ -4,3 +4,9 @@ node_modules/
 .venv/
 __pycache__/
 *.py[cod]
+data/*.csv
+data/*.parquet
+models/*.joblib
+data/modality_dataset/
+models/*.keras
+models/*_metadata.json

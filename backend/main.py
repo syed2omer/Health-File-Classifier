@@ -2,7 +2,8 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
-from classifier import classify_document
+from classifier import classify_document, model_ready
+from modality_classifier import classify_modality as classify_scan_modality, model_ready as modality_model_ready
 from config import GROQ_MODEL, MAX_FILE_BYTES, STORAGE_DIR
 from qa import answer_question, find_relevant_pages
 from storage import delete_document, list_documents, save_document
@@ -18,7 +19,9 @@ def health():
     import os
     return jsonify({
         "status": "ok", "storage": "local",
-        "groqConfigured": bool(os.getenv("GROQ_API_KEY")), "model": GROQ_MODEL,
+        "groqConfigured": bool(os.getenv("GROQ_API_KEY")),
+        "classifierReady": model_ready(), "modalityClassifierReady": modality_model_ready(),
+        "classification": "local-tfidf-and-cnn", "model": GROQ_MODEL,
     })
 
 
@@ -27,7 +30,8 @@ def documents():
     return jsonify([
         {"id": doc.get("id"), "originalName": doc.get("originalName"),
          "category": doc.get("category"), "createdAt": doc.get("createdAt"),
-         "hasText": bool(doc.get("textPath")), "sizeBytes": doc.get("sizeBytes", 0)}
+         "hasText": bool(doc.get("textPath")), "sizeBytes": doc.get("sizeBytes", 0),
+         "modality": doc.get("modality")}
         for doc in list_documents()
     ])
 
@@ -38,13 +42,28 @@ def classify():
         result = classify_document(
             request.form.get("text", ""),
             request.form.get("filename", "upload"),
-            request.files.get("file"),
         )
         return jsonify(result)
-    except RuntimeError as error:
-        app.logger.warning("Groq classification failed: %s", error)
-        return jsonify({"error": str(error)}), 502
+    except (OSError, ValueError) as error:
+        app.logger.exception("Local classification failed")
+        return jsonify({"error": str(error)}), 500
 
+
+@app.post("/api/classify-modality")
+def classify_modality_route():
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "Choose an image or PDF to classify."}), 400
+    try:
+        result = classify_scan_modality(uploaded.read(), uploaded.filename)
+        return jsonify(result)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 415
+    except RuntimeError as error:
+        return jsonify({"error": str(error), "needsReview": True}), 503
+    except OSError as error:
+        app.logger.exception("Scan modality classification failed")
+        return jsonify({"error": str(error), "needsReview": True}), 500
 
 @app.post("/api/ask")
 def ask():
@@ -72,6 +91,7 @@ def upload():
             file,
             request.form.get("category", ""),
             request.form.get("extractedText", ""),
+            request.form.get("modality", ""),
         )
         app.logger.info("Saved %s in %s (%s bytes)", record["originalName"], record["category"], record["sizeBytes"])
         return jsonify(record), 201

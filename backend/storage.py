@@ -22,7 +22,7 @@ def list_documents():
     return list(reversed(records))
 
 
-def save_document(uploaded, requested_category, extracted_text):
+def save_document(uploaded, requested_category, extracted_text, modality=""):
     name = secure_filename(uploaded.filename.replace("\\", "/").split("/")[-1])[:100] or "upload"
     file_extension = Path(name).suffix.lower()
     if file_extension not in ALLOWED_EXTENSIONS:
@@ -50,6 +50,7 @@ def save_document(uploaded, requested_category, extracted_text):
         "id": document_id,
         "originalName": name,
         "category": category,
+        "modality": modality if category == "imaging" and modality in {"CT", "MRI", "US", "XRAY"} else None,
         "relativePath": saved_path.relative_to(STORAGE_DIR).as_posix(),
         "textPath": text_path.relative_to(STORAGE_DIR).as_posix() if extracted_text else None,
         "sizeBytes": len(content),
