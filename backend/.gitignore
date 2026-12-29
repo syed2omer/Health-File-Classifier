@@ -6,6 +6,7 @@ __pycache__/
 *.py[cod]
 data/*.csv
 data/*.parquet
+data/*.jsonl
 models/*.joblib
 data/modality_dataset/
 models/*.keras

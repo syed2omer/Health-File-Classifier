@@ -33,7 +33,9 @@ def classify_document(text, filename=""):
     best_index = int(ranked[0])
     category = str(model.classes_[best_index])
     confidence = float(probabilities[best_index])
+    predicted_category = category
     second_confidence = float(probabilities[ranked[1]]) if len(ranked) > 1 else 0.0
+    second_category = str(model.classes_[ranked[1]]) if len(ranked) > 1 else None
     needs_review = (
         category == "unknown"
         or confidence < 0.65
@@ -41,7 +43,10 @@ def classify_document(text, filename=""):
     )
     return {
         "category": "unknown" if needs_review else category,
+        "predictedCategory": predicted_category,
         "confidence": round(confidence, 4),
+        "secondCategory": second_category,
+        "secondConfidence": round(second_confidence, 4),
         "needsReview": needs_review,
         "reason": "Local TF-IDF classifier" if not needs_review else "Prediction confidence is too low or ambiguous.",
     }

@@ -5,6 +5,9 @@
   if (!originalClassify || !originalAddFile || !originalLoadSavedDocuments) return;
 
   window.classify = async function (file) {
+    // Text documents photographed as images (prescriptions, forms, reports)
+    // must be read and classified from their text before the scan CNN is used.
+    // The CNN only gets a chance when OCR is sparse or the text model is unsure.
     var result = await originalClassify(file);
     var name = String(file.name || "").toLowerCase();
     var isSupported = /\.(pdf|png|jpe?g|bmp)$/.test(name);

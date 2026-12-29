@@ -1,10 +1,14 @@
 """Flask routes for the health file classifier."""
+import json
+from pathlib import Path
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 from classifier import classify_document, model_ready
 from modality_classifier import classify_modality as classify_scan_modality, model_ready as modality_model_ready
-from config import GROQ_MODEL, MAX_FILE_BYTES, STORAGE_DIR
+from config import MAX_FILE_BYTES, OLLAMA_MODEL, STORAGE_DIR
+from ollama_client import model_available
 from qa import answer_question, find_relevant_pages
 from storage import delete_document, list_documents, save_document
 
@@ -12,6 +16,7 @@ from storage import delete_document, list_documents, save_document
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_BYTES + 128 * 1024
 CORS(app, resources={r"/api/*": {"origins": "*"}})
+FEEDBACK_PATH = Path(__file__).resolve().parent / "data" / "feedback.jsonl"
 
 
 @app.get("/api/health")
@@ -19,9 +24,9 @@ def health():
     import os
     return jsonify({
         "status": "ok", "storage": "local",
-        "groqConfigured": bool(os.getenv("GROQ_API_KEY")),
+        "localQwenReady": model_available(),
         "classifierReady": model_ready(), "modalityClassifierReady": modality_model_ready(),
-        "classification": "local-tfidf-and-cnn", "model": GROQ_MODEL,
+        "classification": "local-tfidf-and-cnn", "answerModel": OLLAMA_MODEL,
     })
 
 
@@ -47,6 +52,21 @@ def classify():
     except (OSError, ValueError) as error:
         app.logger.exception("Local classification failed")
         return jsonify({"error": str(error)}), 500
+
+
+@app.post("/api/classification-feedback")
+def classification_feedback():
+    data = request.get_json(silent=True) or {}
+    category = str(data.get("category", "")).strip()
+    text = " ".join(str(data.get("text", "")).split())[:12000]
+    if category not in {"prescription", "lab", "imaging", "immunization", "vision", "allergies", "discharge", "insurance"}:
+        return jsonify({"error": "Choose a valid document section."}), 400
+    if len(text) < 25:
+        return jsonify({"error": "There is not enough extracted text to save as a training example."}), 400
+    FEEDBACK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with FEEDBACK_PATH.open("a", encoding="utf-8") as feedback_file:
+        feedback_file.write(json.dumps({"text": text, "category": category}, ensure_ascii=False) + "\n")
+    return jsonify({"saved": True}), 201
 
 
 @app.post("/api/classify-modality")

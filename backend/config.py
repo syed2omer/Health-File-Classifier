@@ -12,8 +12,8 @@ ALLOWED_CATEGORIES = {
     "allergies", "discharge", "insurance",
 }
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".txt"}
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-
 load_dotenv(BACKEND_DIR / ".env")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:4b-instruct")
+
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
